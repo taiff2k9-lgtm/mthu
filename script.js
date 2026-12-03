@@ -52,7 +52,7 @@ function playAudioOnce() {
         audio.play().then(() => {
             hasPlayed = true;
         }).catch((e) => {
-            console.log("Không thể phát nhạc:", e);
+            console.log("Nhac.mp3:", e);
         });
     }
 }
