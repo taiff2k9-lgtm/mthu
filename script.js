@@ -1,74 +1,74 @@
-$(document).ready(function () {
-  const envelope = $('#envelope');
-  const openBtn = $("#openBtn");
-  const resetBtn = $("#resetBtn");
+document.addEventListener("DOMContentLoaded", function () {
+    const openBtn = document.getElementById("openBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const envelope = document.getElementById("envelope");
+    const audio = document.getElementById("sound");
 
-  let currentPage = 1;
-  const totalPages = 23;
-  let isOpen = false;
+    let currentPage = 1;
+    const totalPages = 23;
+    let isOpen = false;
+    let hasPlayed = false;
 
-  envelope.on('click', function () {
-      if (isOpen) nextLyric();
-  });
+    function playAudioOnce() {
+        if (audio && !hasPlayed) {
+            audio.play().then(() => {
+                hasPlayed = true;
+            }).catch((e) => {
+                console.log("Nhac.mp3:", e);
+            });
+        }
+    }
 
-  openBtn.on('click', function () {
-      envelope.removeClass("close").addClass("open");
-      isOpen = true;
-      openBtn.hide();
-      resetBtn.show();
-  });
+    function updateActivePage() {
+        document.querySelectorAll(".lyric-page").forEach((el) => {
+            el.classList.remove("active");
+        });
+        const activeEl = document.getElementById("page" + currentPage);
+        if (activeEl) {
+            activeEl.classList.add("active");
+        }
+    }
 
-  resetBtn.on('click', function () {
-      envelope.removeClass("open").addClass("close");
-      isOpen = false;
-      setTimeout(function () {
-          currentPage = 1;
-          updateActivePage();
-          resetBtn.hide();
-          openBtn.show();
-      }, 600);
-  });
+    function nextLyric() {
+        currentPage = currentPage < totalPages ? currentPage + 1 : 1;
+        updateActivePage();
+    }
 
-  function nextLyric() {
-      currentPage = currentPage < totalPages ? currentPage + 1 : 1;
-      updateActivePage();
-  }
-
-  function updateActivePage() {
-      $(".lyric-page").removeClass("active");
-      $("#page" + currentPage).addClass("active");
-  }
-});
-
-const openBtn = document.getElementById("openBtn");
-const resetBtn = document.getElementById("resetBtn");
-const envelope = document.getElementById("envelope");
-const audio = document.getElementById("sound");
-
-let hasPlayed = false;
-
-function playAudioOnce() {
-    if (!hasPlayed) {
-        audio.play().then(() => {
-            hasPlayed = true;
-        }).catch((e) => {
-            console.log("Nhac.mp3:", e);
+    if (envelope) {
+        envelope.addEventListener("click", function () {
+            if (isOpen) {
+                nextLyric();
+            }
         });
     }
-}
 
-openBtn.addEventListener("click", function () {
-    envelope.classList.remove("close");
-    envelope.classList.add("open");
-    openBtn.style.display = "none";
-    resetBtn.style.display = "inline-block";
-    playAudioOnce();
-});
+    if (openBtn && envelope) {
+        openBtn.addEventListener("click", function () {
+            envelope.classList.remove("close");
+            envelope.classList.add("open");
+            isOpen = true;
+            openBtn.style.display = "none";
+            if (resetBtn) {
+                resetBtn.style.display = "inline-block";
+            }
+            playAudioOnce();
+        });
+    }
 
-resetBtn.addEventListener("click", function () {
-    envelope.classList.remove("open");
-    envelope.classList.add("close");
-    openBtn.style.display = "inline-block";
-    resetBtn.style.display = "none";
-    playAudioOnce();
+    if (resetBtn && envelope) {
+        resetBtn.addEventListener("click", function () {
+            envelope.classList.remove("open");
+            envelope.classList.add("close");
+            isOpen = false;
+            setTimeout(function () {
+                currentPage = 1;
+                updateActivePage();
+                resetBtn.style.display = "none";
+                if (openBtn) {
+                    openBtn.style.display = "inline-block";
+                }
+            }, 600);
+            playAudioOnce();
+        });
+    }
 });
